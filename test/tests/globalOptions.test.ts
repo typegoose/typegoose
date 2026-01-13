@@ -1,6 +1,7 @@
 import { DecoratorKeys } from '../../src/internal/constants';
 import { globalOptions } from '../../src/internal/data';
-import { buildSchema, prop, setGlobalOptions, Severity } from '../../src/typegoose';
+import { assertion } from '../../src/internal/utils';
+import { buildSchema, mongoose, prop, setGlobalOptions, Severity } from '../../src/typegoose';
 import type { IModelOptions } from '../../src/types';
 
 describe('globalOptions', () => {
@@ -53,6 +54,24 @@ describe('globalOptions', () => {
 
       expect(typeof options).toStrictEqual('object');
       expect(options.schemaOptions!.timestamps).toEqual(true);
+    }
+  });
+
+  it('should allow setting "allowMixed" as global option [typegoose/typegoose#1024]', () => {
+    class TestGlobalAllowMixed {
+      @prop({ type: () => mongoose.Schema.Types.Mixed })
+      public someMixed?: any;
+    }
+
+    setGlobalOptions({ options: { allowMixed: Severity.ERROR } });
+
+    try {
+      buildSchema(TestGlobalAllowMixed);
+      fail('Expected getModelForClass to fail');
+    } catch (err) {
+      expect(err).toBeInstanceOf(TypeError);
+      assertion(err instanceof TypeError); // typescript check
+      expect(err.message).toMatchSnapshot();
     }
   });
 });
