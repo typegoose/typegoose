@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { prop } from '../../src/prop';
-import { buildSchema, getName, PropType, type Ref } from '../../src/typegoose';
+import { buildSchema, getName, PropType, Severity, type Ref } from '../../src/typegoose';
 import { logger } from '../../src/logSettings';
 
 describe('utils: mapOptions', () => {
@@ -129,10 +129,10 @@ describe('utils: mapOptions', () => {
       const testPath = schema.path('test');
       expect(testPath).toBeInstanceOf(mongoose.Schema.Types.Map);
       expect(testPath.options).toHaveProperty('validate');
-      expect(testPath.options['sparse']).toBeUndefined();
+      expect(testPath.options).toHaveProperty('sparse', true);
 
       expect(testPath['$__schemaType']).toBeInstanceOf(mongoose.Schema.Types.Mixed);
-      expect(testPath['$__schemaType'].options).toHaveProperty('sparse', true);
+      expect(testPath['$__schemaType'].options).toHaveProperty('sparse', undefined);
 
       expect(spyWarn).toHaveBeenCalledTimes(1);
       expect(spyWarn.mock.calls).toMatchSnapshot();
@@ -180,13 +180,17 @@ describe('utils: mapOptions', () => {
       expect(spyWarn.mock.calls).toMatchSnapshot();
     });
 
-    it('should map options to the outer Type first, if possible', () => {
+    it.each([
+      { name: 'String', options: { type: String }, expected: mongoose.Schema.Types.String },
+      { name: 'Explicit Mixed', options: { type: Object, allowMixed: Severity.ALLOW }, expected: mongoose.Schema.Types.Mixed },
+      { name: 'Implicit Mixed', options: { allowMixed: Severity.ALLOW }, expected: mongoose.Schema.Types.Mixed },
+    ])('should map options to the outer Type first: $name', ({ options, expected }) => {
       function mapDefault() {
         return new Map();
       }
 
       class TestMapMapping {
-        @prop({ type: String, default: mapDefault, required: true })
+        @prop({ ...options, default: mapDefault, required: true })
         public test!: Map<string, string>;
       }
 
@@ -199,7 +203,7 @@ describe('utils: mapOptions', () => {
 
       const innerType = testPath['$__schemaType'];
 
-      expect(innerType).toBeInstanceOf(mongoose.Schema.Types.String);
+      expect(innerType).toBeInstanceOf(expected);
       expect(innerType.options).toHaveProperty('required', undefined);
       expect(innerType.options).toHaveProperty('default', undefined);
     });
@@ -231,13 +235,17 @@ describe('utils: mapOptions', () => {
   });
 
   describe('PropType.ARRAY', () => {
-    it('should map options to the outer Type first, if possible', () => {
+    it.each([
+      { name: 'String', options: { type: String }, expected: mongoose.Schema.Types.String },
+      { name: 'Explicit Mixed', options: { type: Object, allowMixed: Severity.ALLOW }, expected: mongoose.Schema.Types.Mixed },
+      { name: 'Implicit Mixed', options: { allowMixed: Severity.ALLOW }, expected: mongoose.Schema.Types.Mixed },
+    ])('should map options to the outer Type first: $name', ({ options, expected }) => {
       function arrayDefault() {
         return [];
       }
 
       class TestArrayMapping {
-        @prop({ default: arrayDefault, required: true, type: String })
+        @prop({ ...options, required: true, default: arrayDefault })
         public test!: string[];
       }
 
@@ -250,7 +258,7 @@ describe('utils: mapOptions', () => {
 
       const innerType = testPath['embeddedSchemaType'];
 
-      expect(innerType).toBeInstanceOf(mongoose.Schema.Types.String);
+      expect(innerType).toBeInstanceOf(expected);
       expect(innerType.options).toHaveProperty('required', undefined);
       expect(innerType.options).toHaveProperty('default', undefined);
     });
