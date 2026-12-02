@@ -1,3 +1,9 @@
+## [13.6.0-beta.2](https://github.com/typegoose/typegoose/compare/v13.6.0-beta.1...v13.6.0-beta.2) (2026-12-02)
+
+### Fixes
+
+* **utils::mapOptions:** actually map options ([956144c](https://github.com/typegoose/typegoose/commit/956144c5a866dc08f5ebb77990ff31619f2440c5)), closes [#1114](https://github.com/typegoose/typegoose/issues/1114)
+
 ## [13.6.0-beta.1](https://github.com/typegoose/typegoose/compare/v13.5.0...v13.6.0-beta.1) (2026-11-24)
 
 ### Dependencies
