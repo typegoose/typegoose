@@ -1,3 +1,11 @@
+## 12.23.0 (2026-12-08)
+
+* chore(tsconfig): update configuration to module "node16" ([5834e9e](https://github.com/typegoose/typegoose/commit/5834e9e))
+* feat(utils::mapOptions): try to map options to the outer type first ([bcc2ae3](https://github.com/typegoose/typegoose/commit/bcc2ae3)), closes [#1036](https://github.com/typegoose/typegoose/issues/1036)
+* fix(utils::mapOptions): actually map options ([9e8aaf1](https://github.com/typegoose/typegoose/commit/9e8aaf1)), closes [#1114](https://github.com/typegoose/typegoose/issues/1114)
+* test(mapOptions): move some tests from "shouldRun" and "shouldAdd" to separate file ([0649f1a](https://github.com/typegoose/typegoose/commit/0649f1a))
+* fix: pass along merged "IModelOptions" to "processProp" and then to "warnMixed" ([ab2eb84](https://github.com/typegoose/typegoose/commit/ab2eb84)), closes [#1024](https://github.com/typegoose/typegoose/issues/1024)
+
 ## 12.22.0 (2026-11-24)
 
 * deps(mongoose): upgrade to 8.24.11 ([c3fbd73](https://github.com/typegoose/typegoose/commit/c3fbd73)), closes [#1113](https://github.com/typegoose/typegoose/issues/1113)
