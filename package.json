@@ -48,7 +48,7 @@
     "@types/semver": "^7.8.0",
     "class-transformer": "0.5.1",
     "commitlint": "^20.5.3",
-    "eslint": "^10.15.0",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "husky": "^9.1.7",
