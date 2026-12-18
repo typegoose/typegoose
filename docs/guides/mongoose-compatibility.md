@@ -9,6 +9,7 @@ If no upper mongoose version is defined and a newer typegoose version exists wit
 
 | Typegoose Version | Mongoose Version |
 | ----------------- | ---------------- |
+| 13.7.x            | ~9.13.6          |
 | 13.6.x            | ~9.12.3          |
 | 13.5.x            | ~9.9.5           |
 | 13.4.x            | ~9.7.3           |
