@@ -1,3 +1,19 @@
+## [13.7.0-beta.1](https://github.com/typegoose/typegoose/compare/v13.6.0...v13.7.0-beta.1) (2026-12-18)
+
+### Dependencies
+
+* **mongoose:** upgrade to 9.13.6 ([f249dfe](https://github.com/typegoose/typegoose/commit/f249dfe7e6c9893d8409a216756b763e1c1b7aef))
+
+### Dev-Dependencies
+
+* **@types/lodash:** upgrade to 4.17.28 ([09bb1f6](https://github.com/typegoose/typegoose/commit/09bb1f6b3762ba0f61419fca96711bab3548f2ab))
+* **eslint-config-prettier:** upgrade to 10.2.0 ([f881bb5](https://github.com/typegoose/typegoose/commit/f881bb56da26b81a57c8e3c3dcad76634d6fd7b3))
+* **eslint:** upgrade to 10.17.0 ([a0b23ec](https://github.com/typegoose/typegoose/commit/a0b23ecd9236f4c7d8653e9680fe170101af7c3e))
+* **globals:** upgrade to 17.15.0 ([69f514b](https://github.com/typegoose/typegoose/commit/69f514be084c291c18cde31f2cacaf94a27bf129))
+* **prettier:** upgrade to 3.10.3 ([3a2d747](https://github.com/typegoose/typegoose/commit/3a2d7477761ea8a8d809c2ab1373fc8fb60016e9))
+* **rimraf:** upgrade to 6.1.5 ([a0b0b5d](https://github.com/typegoose/typegoose/commit/a0b0b5d70b1c5d4f8e7830e64f0090b0e04468b6))
+* **typescript-eslint:** upgrade to 8.76.0 ([28a5194](https://github.com/typegoose/typegoose/commit/28a519487766802e5d96c4277b06a675155507d7))
+
 ## [13.6.0](https://github.com/typegoose/typegoose/compare/v13.5.0...v13.6.0) (2026-12-08)
 
 ### Fixes
