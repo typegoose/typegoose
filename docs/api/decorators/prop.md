@@ -134,6 +134,28 @@ class Defaulted {
 To have the `this` keyword correctly typed, you have to pass a defined [this parameter](https://www.typescriptlang.org/docs/handbook/functions.html#this-parameters).
 :::
 
+:::info Defaults and existing subdocuments
+
+Defaults are applied when a document is created. Adding a default to a property does not backfill that property in documents already stored in MongoDB; existing documents need a migration or update to set the new value.
+
+For a nested subdocument, the parent path must also be initialized. If it is unset, Mongoose does not create the subdocument just to apply defaults defined in the child class. Set the parent path's `default` option to `{}` when the subdocument should be initialized for new parent documents:
+
+```ts
+class Child {
+  @prop({ default: 18 })
+  public age?: number;
+}
+
+class Parent {
+  @prop({ type: () => Child, default: {} })
+  public child?: Child;
+}
+```
+
+The parent default initializes `child` only when a new parent document is created. It does not initialize or backfill `child` on existing parent documents that have no value for that path.
+
+:::
+
 ### _id
 
 Accepts Type: `boolean`
