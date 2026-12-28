@@ -280,6 +280,26 @@ class Animal {
 
 See `@prop` option [`discriminators`](../../api/decorators/prop.md#discriminators).
 
+### Using the same class multiple times
+
+Each discriminator needs to have a unique name, which by default is the name of the class. This means that using the same class for multiple values requires setting `customName`, otherwise mongoose throws a `Discriminator with name "MedicationA" already exists` error:
+
+```ts
+class Animal {
+  @prop({
+    type: MedicationBase,
+    discriminators: () => [
+      { type: MedicationA, value: 'Pill' },
+      // Same class as above, but with a different discriminator name
+      { type: MedicationA, value: 'Injection', customName: 'MedicationInjection' },
+    ],
+  })
+  public medications!: MedicationBase[];
+}
+```
+
+If `value` is not set, the `customName` will also be used as the discriminator value.
+
 ## See Also
 
 - Also see the blog post from `thecodebarbarian` (or also known as `vkarpov15` on github) about [Embedded Discriminators](https://thecodebarbarian.com/mongoose-4.12-single-embedded-discriminators.html).

@@ -434,6 +434,12 @@ export interface DiscriminatorObject {
    * @default {string} The output of "getName"
    */
   value?: string;
+  /**
+   * Overwrite the "customName" option of the Class, but only for the name of this discriminator.
+   * Required to use the same Class multiple times in the same "discriminators" option, because discriminator names have to be unique.
+   * Behaves the same as in {@link ICustomOptions}, which means it is a *suffix* if "automaticName" is "true" for the Class
+   */
+  customName?: ICustomOptions['customName'];
 }
 
 export interface IModelOptions<U extends AnyParamConstructor<any> = any, QueryHelpers = BeAnObject> {
