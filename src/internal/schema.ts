@@ -116,7 +116,7 @@ export function _buildSchema<U extends AnyParamConstructor<any>>(
         assertion(!isNullOrUndefined(path), () => new PathNotInSchemaError(finalName, key));
         assertion(typeof path.discriminator === 'function', () => new NoDiscriminatorFunctionError(finalName, key));
 
-        for (const { type: child, value: childName } of discriminators) {
+        for (const { type: child, value: childName, customName } of discriminators) {
           const childSch = getName(child) === finalName ? sch : buildSchema(child);
 
           const discriminatorKey = childSch.get('discriminatorKey');
@@ -126,7 +126,7 @@ export function _buildSchema<U extends AnyParamConstructor<any>>(
             (childSch.paths[discriminatorKey] as any).options.$skipDiscriminatorCheck = true;
           }
 
-          path.discriminator(getName(child), childSch, childName);
+          path.discriminator(getName(child, { customName }), childSch, childName);
         }
       }
     }

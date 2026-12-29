@@ -574,6 +574,12 @@ area.buildings.push({ type: 'G', slotsForCars: 20 } as Garage);
 await area.save();
 ```
 
+A `DiscriminatorObject` has the following options:
+
+- `type`: The Class to use, this option is required.
+- `value`: The value that is stored in the `discriminatorKey` property, defaults to the name of the discriminator.
+- `customName`: Overwrite the name of the discriminator, works like the model-option [`customName`](./modelOptions.md#customname). Use this option to [use the same Class multiple times](../../guides/advanced/nested-discriminators.mdx#using-the-same-class-multiple-times).
+
 ### innerOptions
 
 `innerOptions` is used to override options at the "Type" level

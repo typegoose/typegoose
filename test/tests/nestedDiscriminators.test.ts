@@ -238,6 +238,110 @@ it('should work on multi-dimensional arrays', async () => {
   }
 });
 
+describe('"customName" in "DiscriminatorObject" [typegoose/typegoose#1051]', () => {
+  @modelOptions({ schemaOptions: { discriminatorKey: 'type', _id: false } })
+  class MFABase {
+    @prop({ required: true })
+    public type!: string;
+  }
+
+  class MFASimple extends MFABase {
+    @prop({ required: true })
+    public target!: string;
+  }
+
+  /** Get the names of all discriminators registered on "path" */
+  function getDiscriminatorNames(model: mongoose.Model<any>, path: string): string[] {
+    return Object.keys((model.schema.path(path) as any).Constructor.discriminators);
+  }
+
+  it('should allow using the same class multiple times', async () => {
+    class UserSameClass {
+      @prop({
+        type: () => [MFABase],
+        discriminators: () => [
+          { type: MFASimple, value: 'email' },
+          { type: MFASimple, value: 'sms', customName: 'MFASms' },
+        ],
+      })
+      public mfa!: MFABase[];
+    }
+
+    const UserModel = getModelForClass(UserSameClass);
+
+    expect(getDiscriminatorNames(UserModel, 'mfa')).toStrictEqual(['MFASimple', 'MFASms']);
+
+    const { _id } = await UserModel.create({
+      mfa: [{ type: 'email', target: 'user@example.com' } as MFASimple, { type: 'sms', target: '12345' } as MFASimple],
+    });
+    const found = await UserModel.findById(_id).orFail().exec();
+
+    expect(found.toObject().mfa).toStrictEqual([
+      { type: 'email', target: 'user@example.com' },
+      { type: 'sms', target: '12345' },
+    ]);
+
+    // the properties of the class have to be validated for both names
+    await expect(new UserModel({ mfa: [{ type: 'email' }, { type: 'sms' }] }).validate()).rejects.toMatchObject({
+      errors: { 'mfa.0.target': { kind: 'required' }, 'mfa.1.target': { kind: 'required' } },
+    });
+  });
+
+  it('should still error if the same class is used multiple times without "customName"', () => {
+    class UserDuplicateName {
+      @prop({
+        type: () => [MFABase],
+        discriminators: () => [
+          { type: MFASimple, value: 'email' },
+          { type: MFASimple, value: 'sms' },
+        ],
+      })
+      public mfa!: MFABase[];
+    }
+
+    expect(() => getModelForClass(UserDuplicateName)).toThrow('Discriminator with name "MFASimple" already exists');
+  });
+
+  it('should use "customName" as the default for "value"', () => {
+    class UserNoValue {
+      @prop({ type: () => [MFABase], discriminators: () => [{ type: MFASimple, customName: 'MFASms' }] })
+      public mfa!: MFABase[];
+    }
+
+    const doc = new (getModelForClass(UserNoValue))({ mfa: [{ type: 'MFASms', target: '12345' } as MFASimple] });
+
+    expect(doc.toObject().mfa).toStrictEqual([{ type: 'MFASms', target: '12345' }]);
+  });
+
+  it('should overwrite the class options and support functions and "automaticName"', () => {
+    @modelOptions({ options: { customName: 'NamedByClass' } })
+    class MFANamed extends MFABase {}
+
+    @modelOptions({ options: { automaticName: true } })
+    class MFAAutomatic extends MFABase {}
+
+    class UserNaming {
+      @prop({
+        type: () => [MFABase],
+        discriminators: () => [
+          { type: MFANamed, value: '1' },
+          { type: MFANamed, value: '2', customName: 'Overwritten' },
+          { type: MFANamed, value: '3', customName: (options) => `${options.options?.customName}Function` },
+          { type: MFAAutomatic, value: '4', customName: 'Suffix' },
+        ],
+      })
+      public mfa!: MFABase[];
+    }
+
+    expect(getDiscriminatorNames(getModelForClass(UserNaming), 'mfa')).toStrictEqual([
+      'NamedByClass',
+      'Overwritten',
+      'NamedByClassFunction',
+      'MFAAutomatic_Suffix',
+    ]);
+  });
+});
+
 describe('as model-option on base', () => {
   it('should make use of nested-discriminators [typegoose/typegoose#25]', async () => {
     enum BuildingTypes {
