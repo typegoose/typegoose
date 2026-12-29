@@ -1,3 +1,13 @@
+## [13.7.0-beta.2](https://github.com/typegoose/typegoose/compare/v13.7.0-beta.1...v13.7.0-beta.2) (2026-12-29)
+
+### Features
+
+* **DiscriminatorObject:** add option "customName" ([#1126](https://github.com/typegoose/typegoose/issues/1126)) ([2ff24cf](https://github.com/typegoose/typegoose/commit/2ff24cf7d4c784c5da41c19178b09cd420dee945)), closes [#1051](https://github.com/typegoose/typegoose/issues/1051)
+
+### Dev-Dependencies
+
+* **mongodb-memory-server:** upgrade to 12.1.0 ([ffa5172](https://github.com/typegoose/typegoose/commit/ffa517210974b82bd6e541c900c725b92d731d96))
+
 ## [13.7.0-beta.1](https://github.com/typegoose/typegoose/compare/v13.6.0...v13.7.0-beta.1) (2026-12-18)
 
 ### Dependencies
