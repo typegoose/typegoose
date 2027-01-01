@@ -27,13 +27,13 @@ import {
   queryMethod,
 } from '../../src/typegoose';
 import type {
+  AnyParamConstructor,
   ArraySubDocumentType,
   AsQueryMethod,
   Func,
   QueryHelperThis,
   QueryMethodMap,
   Ref,
-  ReturnModelType,
   SubDocumentType,
 } from '../../src/types';
 import { CarModel } from '../models/car';
@@ -544,16 +544,19 @@ it('should add query Methods', async () => {
 });
 
 it('should add query Methods with inheritance', async () => {
-  interface FindHelpersBase {
-    findByName: AsQueryMethod<typeof findByName>;
-    findByLastname: AsQueryMethod<typeof findByLastname>;
+  interface FindHelpersBase<
+    U extends AnyParamConstructor<QueryMethodsClassBase> = typeof QueryMethodsClassBase,
+    QH = FindHelpersBase<any, any>,
+  > {
+    findByName: AsQueryMethod<typeof findByName<U, QH>>;
+    findByLastname: AsQueryMethod<typeof findByLastname<U, QH>>;
   }
 
-  function findByName(this: ReturnModelType<typeof QueryMethodsClassBase, FindHelpersBase>, name: string) {
+  function findByName<U extends AnyParamConstructor<QueryMethodsClassBase>, QH>(this: QueryHelperThis<U, QH>, name: string) {
     return this.find({ name });
   }
 
-  function findByLastname(this: ReturnModelType<typeof QueryMethodsClassBase, FindHelpersBase>, lastname: string) {
+  function findByLastname<U extends AnyParamConstructor<QueryMethodsClassBase>, QH>(this: QueryHelperThis<U, QH>, lastname: string) {
     return this.find({ lastname });
   }
 
@@ -567,11 +570,14 @@ it('should add query Methods with inheritance', async () => {
     public lastname: string;
   }
 
-  interface FindHelpersExtended extends FindHelpersBase {
-    findByAge: AsQueryMethod<typeof findByAge>;
+  interface FindHelpersExtended<
+    U extends AnyParamConstructor<QueryMethodsClassExtended> = typeof QueryMethodsClassExtended,
+    QH = FindHelpersExtended<any, any>,
+  > extends FindHelpersBase<U, QH> {
+    findByAge: AsQueryMethod<typeof findByAge<U, QH>>;
   }
 
-  function findByAge(this: ReturnModelType<typeof QueryMethodsClassExtended, FindHelpersExtended>, age: number) {
+  function findByAge<U extends AnyParamConstructor<QueryMethodsClassExtended>, QH>(this: QueryHelperThis<U, QH>, age: number) {
     return this.find({ age });
   }
 
@@ -581,7 +587,10 @@ it('should add query Methods with inheritance', async () => {
     public age: number;
   }
 
-  const QueryMethodsExtendedModel = getModelForClass<typeof QueryMethodsClassExtended, FindHelpersExtended>(QueryMethodsClassExtended);
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface ExtendedHelpers extends FindHelpersExtended<typeof QueryMethodsClassExtended, ExtendedHelpers> {}
+
+  const QueryMethodsExtendedModel = getModelForClass<typeof QueryMethodsClassExtended, ExtendedHelpers>(QueryMethodsClassExtended);
 
   const metadata: QueryMethodMap = Reflect.getMetadata(DecoratorKeys.QueryMethod, QueryMethodsClassExtended);
   expect(metadata).toBeDefined();
@@ -596,13 +605,7 @@ it('should add query Methods with inheritance', async () => {
 
   const doc = await QueryMethodsExtendedModel.create({ name: 'hello', lastname: 'world', age: 10 });
 
-  const found = await QueryMethodsExtendedModel.find()
-    .findByName('hello')
-    .findByLastname('world')
-    // @ts-expect-error I (hasezoey) could not get all functions to work with each other type-wise (typegoose 9.0, mongoose 6.0, typescript 4.4)
-    .findByAge(10)
-    .orFail()
-    .exec();
+  const found = await QueryMethodsExtendedModel.find().findByName('hello').findByLastname('world').findByAge(10).orFail().exec();
   assertion(isDocumentArray(found), new Error('Found is not an document array'));
   expect(found[0].toObject()).toEqual(doc.toObject());
 });
