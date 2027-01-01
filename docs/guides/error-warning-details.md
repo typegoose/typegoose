@@ -292,6 +292,8 @@ The Severity can be set:
 - Class-wide with [`modelOptions`](../api/decorators/modelOptions.md#allowmixed).
 - Property-Specific with [`allowMixed`](../api/decorators/prop.md#allowmixed).
 
+"Mixed" is most likely set because the property type could not be inferred (like a plain `Object` or an `interface`), see [Nesting Classes](./nesting-classes.mdx#why-a-plain-object-is-a-problem) and [When to use `Mixed`](./nesting-classes.mdx#when-to-use-mixed).
+
 ### dim needs to be 1 or higher [E018]
 
 Error: `"dim" needs to be higher than 0 (${name}.${key}) [E018]`

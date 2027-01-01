@@ -79,6 +79,83 @@ const AnimalSchema = new mongoose.Schema({
 Typegoose does not support native "nested paths" (unless using [`Passthrough`](#using-the-passthrough-class)), each class in typegoose will be a nested schema (each class is its own `Schema` instance), so it is not a 1:1 translation of the initial mongoose example to typegoose, but similar enough to initially think that way.
 :::
 
+### Why a plain `Object` is a problem
+
+When wanting a nested object, it is tempting to use a plain `Object`, `any` or a TypeScript `interface` / type alias instead of writing a sub-class. The following example shows why this is a bad idea:
+
+<Tabs groupId="nesting-plain-object">
+  <TabItem value="bad" label="Bad Example" default>
+
+```ts
+interface Properties {
+  hasEaten?: boolean;
+  nicknames?: string[];
+}
+
+class Animal {
+  @prop()
+  public name?: string;
+
+  // this "properties" will be translated to "Mixed", because TypeScript reflection
+  // cannot see the shape of the interface (it is "Object" at runtime)
+  @prop()
+  public properties?: Properties;
+}
+```
+
+  </TabItem>
+  <TabItem value="good" label="Good Example">
+
+```ts
+class Properties {
+  @prop()
+  public hasEaten?: boolean;
+
+  @prop({ type: String })
+  public nicknames?: string[];
+}
+
+class Animal {
+  @prop()
+  public name?: string;
+
+  @prop()
+  public properties?: Properties;
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The bad example still compiles, but at runtime it does not do what one would expect:
+
+- TypeScript's [reflection](#differences-from-mongoose) does not emit the properties of an `interface` (or of an inline object type like `{ hasEaten?: boolean }`), it only emits `Object`, so Typegoose has no way to know the actual shape of `properties`.
+- Because no schema can be generated from `Object`, Typegoose falls back to [`mongoose.Schema.Types.Mixed`](https://mongoosejs.com/docs/schematypes.html#mixed) for that property. This is also why you see the message `Setting "Mixed" for property "<Class>.<property>"` in the log (or the [`Setting "Mixed" is not allowed` [E017]](./error-warning-details.md#setting-mixed-is-not-allowed-e017) error, if [`allowMixed`](../api/decorators/modelOptions.md#allowmixed) is set to `Severity.ERROR`).
+- A `Mixed` path is stored "as-is" by mongoose: there is **no** schema validation (like `required` or custom validators), **no** casting, **no** default values, **no** nested schema (so no sub-`_id`, virtuals or middleware) and mongoose will not track changes of nested properties.
+- The TypeScript type is only a compile-time promise: the shape of the stored data is never checked against the `interface`, so documents may not match the type at all (for example after the data was written by an older version of your application).
+
+If the shape of the data is known, always use a sub-class (like in the good example above), because that is the only way for Typegoose to generate a proper nested `mongoose.Schema`.
+
+### When to use `Mixed`
+
+`Mixed` should only be used for data whose shape is genuinely dynamic and cannot be known at compile time, like a free-form "metadata" object, arbitrary user-provided JSON, or a payload of a third-party service that you just want to store.
+
+Even then, it is best practice to set the type explicitly (instead of relying on the `Object` fallback) and to silence the warning with [`allowMixed`](../api/decorators/modelOptions.md#allowmixed), so that it is obvious that the `Mixed` type was intended:
+
+```ts
+import { prop, Severity } from '@typegoose/typegoose';
+import * as mongoose from 'mongoose';
+
+class SomeClass {
+  @prop({ type: () => mongoose.Schema.Types.Mixed, allowMixed: Severity.ALLOW })
+  public metadata?: Record<string, unknown>;
+}
+```
+
+:::caution
+When using `Mixed` in an array (like `Mixed[]`), the option `type` always needs to be set explicitly, see the [`type` option documentation](../api/decorators/prop.md#type) and typegoose [issue #300](https://github.com/typegoose/typegoose/issues/300) for more information.
+:::
+
 ### Using the Passthrough Class
 
 :::warning
