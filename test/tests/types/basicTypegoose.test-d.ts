@@ -509,6 +509,110 @@ async function queryhelpers() {
 
 queryhelpers();
 
+async function queryhelpersInheritance() {
+  interface FindHelpersBase<
+    U extends typegoose.types.AnyParamConstructor<QueryMethodsClassBase> = typeof QueryMethodsClassBase,
+    QH = FindHelpersBase<any, any>,
+  > {
+    findByName: typegoose.types.AsQueryMethod<typeof findByName<U, QH>>;
+    findByLastname: typegoose.types.AsQueryMethod<typeof findByLastname<U, QH>>;
+    findOneByName: typegoose.types.AsQueryMethod<typeof findOneByName<U, QH>>;
+  }
+
+  function findByName<U extends typegoose.types.AnyParamConstructor<QueryMethodsClassBase>, QH>(
+    this: typegoose.types.QueryHelperThis<U, QH>,
+    name: string
+  ) {
+    return this.find({ name });
+  }
+
+  function findByLastname<U extends typegoose.types.AnyParamConstructor<QueryMethodsClassBase>, QH>(
+    this: typegoose.types.QueryHelperThis<U, QH>,
+    lastname: string
+  ) {
+    return this.find({ lastname });
+  }
+
+  function findOneByName<U extends typegoose.types.AnyParamConstructor<QueryMethodsClassBase>, QH>(
+    this: typegoose.types.QueryHelperThis<U, QH>,
+    name: string
+  ) {
+    return this.findOne({ name });
+  }
+
+  @typegoose.queryMethod(findByName)
+  @typegoose.queryMethod(findByLastname)
+  @typegoose.queryMethod(findOneByName)
+  class QueryMethodsClassBase {
+    @prop({ required: true })
+    public name: string;
+
+    @prop({ required: true })
+    public lastname: string;
+  }
+
+  interface FindHelpersExtended<
+    U extends typegoose.types.AnyParamConstructor<QueryMethodsClassExtended> = typeof QueryMethodsClassExtended,
+    QH = FindHelpersExtended<any, any>,
+  > extends FindHelpersBase<U, QH> {
+    findByAge: typegoose.types.AsQueryMethod<typeof findByAge<U, QH>>;
+  }
+
+  function findByAge<U extends typegoose.types.AnyParamConstructor<QueryMethodsClassExtended>, QH>(
+    this: typegoose.types.QueryHelperThis<U, QH>,
+    age: number
+  ) {
+    return this.find({ age });
+  }
+
+  @typegoose.queryMethod(findByAge)
+  class QueryMethodsClassExtended extends QueryMethodsClassBase {
+    @prop({ required: true })
+    public age: number;
+  }
+
+  class DerivedNoHelpers extends QueryMethodsClassBase {
+    @prop({ required: true })
+    public extra: number;
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface ExtendedHelpers extends FindHelpersExtended<typeof QueryMethodsClassExtended, ExtendedHelpers> {}
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface DerivedHelpers extends FindHelpersBase<typeof DerivedNoHelpers, DerivedHelpers> {}
+
+  const QueryMethodsExtendedModel = typegoose.getModelForClass<typeof QueryMethodsClassExtended, ExtendedHelpers>(
+    QueryMethodsClassExtended
+  );
+  const DerivedNoHelpersModel = typegoose.getModelForClass<typeof DerivedNoHelpers, DerivedHelpers>(DerivedNoHelpers);
+
+  // Case 1: assigning helpers to the interface
+  const assignedHelpers: FindHelpersBase = { findByName, findByLastname, findOneByName };
+  expect(assignedHelpers).type.toBe<FindHelpersBase>();
+
+  // Case 2: inheritance chaining
+  const found = await QueryMethodsExtendedModel.find().findByName('hello').findByLastname('world').findByAge(10).orFail().exec();
+
+  expect(found[0].name).type.toBe<string>();
+  expect(found[0].lastname).type.toBe<string>();
+  expect(found[0].age).type.toBe<number>();
+  expect(found).type.toBe<typegoose.types.DocumentType<QueryMethodsClassExtended, ExtendedHelpers>[]>();
+
+  // Case 3: derived class with new @prop, no new helpers
+  const derivedFound = await DerivedNoHelpersModel.find().findByName('hello').exec();
+
+  expect(derivedFound[0].name).type.toBe<string>();
+  expect(derivedFound[0].extra).type.toBe<number>();
+  expect(derivedFound).type.toBe<typegoose.types.DocumentType<DerivedNoHelpers, DerivedHelpers>[]>();
+
+  // Case 4: findOne preserves null
+  const foundOne = await QueryMethodsExtendedModel.findOne().findOneByName('hello').exec();
+
+  expect(foundOne).type.toBe<typegoose.types.DocumentType<QueryMethodsClassExtended, ExtendedHelpers> | null>();
+}
+
+queryhelpersInheritance();
+
 function initHook814() {
   @typegoose.pre('init', (doc) => {
     expect(this).type.toBe</* typegoose.DocumentType<any> */ any>();
